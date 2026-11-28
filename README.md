@@ -23,6 +23,7 @@ Every version is shipped with the same basic components:
   + intl
   + gd (incl. WebP support)
   + imagick (using ImageMagick 7)
+  + mbstring
   + pdo_mysql
   + redis (WSC < 6.3)
   + opcache (without pre-configured JIT)
@@ -35,7 +36,7 @@ Set `PHP_VERSION` in `.env` to a PHP series supported by your WoltLab Suite vers
 
 | WoltLab Suite | Supported PHP series |
 |---------------|----------------------|
-| 6.3 | 8.4 (8.4.27 or later), 8.5 (8.5.12 or later) |
+| 6.3 | 8.4.28 through 8.6.x |
 | 6.2 | 8.1 through 8.4 |
 | 6.0 and 6.1 | 8.1 through 8.3 |
 | 5.5 | 7.4 through 8.1 |
@@ -44,7 +45,7 @@ Set `PHP_VERSION` in `.env` to a PHP series supported by your WoltLab Suite vers
 | 3.0 and 3.1 | 5.5 through 7.4 |
 
 Every PHP-FPM build target requires a fix for CVE-2026-109618 and
-CVE-2026-109619. PHP 8.2 through 8.5 use official images pinned by digest.
+CVE-2026-109619. PHP 8.2 through 8.6 use official images pinned by digest.
 PHP 5.6 through 8.1 use signed DEB.SURY.ORG backports for `linux/amd64`,
 `linux/arm64`, and `linux/arm/v7`. PHP 5.5 uses signed CloudLinux packages
 starting at revision `5.5.38-183` and requires `linux/amd64`.
@@ -65,10 +66,12 @@ starting at revision `5.5.38-183` and requires `linux/amd64`.
 | `8.1` | `8.1.34` |
 | `8.2` | `8.2.35` |
 | `8.3` | `8.3.36` |
-| `8.4` (default) | `8.4.27` |
+| `8.4` (default) | `8.4.28` |
 | `8.5` | `8.5.12` |
+| `8.6` | `8.6.0` |
 
-The two selectors in each row build the same PHP runtime. For a direct
+The two selectors in each row build the same PHP runtime. The exact `8.4.27`
+selector remains available for WoltLab Suite 6.2. For a direct
 Docker build, use `--target`, for example `--target php-8.5`. Legacy package
 updates are checked by package revision because the PHP version banner can
 stay the same after a security backport.
@@ -99,6 +102,9 @@ To start the container setup, execute this command:
 If you already have a container from an earlier checkout, update your
 `PHP_VERSION` if needed and run `./compose.sh up -d --build php-fpm` to rebuild
 and recreate the PHP-FPM container with its patched runtime.
+
+Set `WSC_VERSION=6.3` for a WoltLab Suite 6.3 build. Use `PHP_VERSION=8.4`
+to select PHP 8.4.28 or `PHP_VERSION=8.6` to select PHP 8.6.
 
 Depending on the host machine, this process may take a few minutes (especially on Windows, using Docker Desktop)
 

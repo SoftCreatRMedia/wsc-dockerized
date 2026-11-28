@@ -8,7 +8,11 @@ wsc_version="$(printf '%s' "$1" | grep -Eo '^[0-9]+(\.[0-9]+){1,2}' || true)"
 sury_minimum=
 cloudlinux_minimum=
 
-# First releases that fix CVE-2026-109618 and CVE-2026-109619.
+version_ge() {
+    [ "$(printf '%s\n' "$2" "$1" | sort -V | tail -n 1)" = "$1" ]
+}
+
+# First patched releases or first supported release of each PHP series.
 case "$php_series" in
     5.5) cloudlinux_minimum=5.5.38-183 ;;
     5.6) sury_minimum=5.6.40-104 ;;
@@ -23,6 +27,7 @@ case "$php_series" in
     8.3) minimum=8.3.36 ;;
     8.4) minimum=8.4.27 ;;
     8.5) minimum=8.5.12 ;;
+    8.6) minimum=8.6.0 ;;
     *)
         printf 'PHP %s is outside the supported image series.\n' "$php_version" >&2
         exit 1
@@ -32,7 +37,7 @@ esac
 if [ -n "$cloudlinux_minimum" ]; then
     for package in alt-php55-cli alt-php55-php-fpm; do
         revision="$(rpm -q --qf '%{VERSION}-%{RELEASE}' "$package")"
-        if [ "$(printf '%s\n' "$cloudlinux_minimum" "$revision" | sort -V | tail -n 1)" != "$revision" ]; then
+        if ! version_ge "$revision" "$cloudlinux_minimum"; then
             printf '%s %s is below the patched package revision %s.\n' "$package" "$revision" "$cloudlinux_minimum" >&2
             exit 1
         fi
@@ -51,12 +56,7 @@ elif ! dpkg --compare-versions "$php_version" ge "$minimum"; then
     exit 1
 fi
 
-if [ -n "$wsc_version" ] && [ "$(printf '%s\n' 6.3 "$wsc_version" | sort -V | tail -n 1)" = "$wsc_version" ]; then
-    case "$php_series" in
-        8.4|8.5) ;;
-        *)
-            printf 'WoltLab Suite %s requires PHP 8.4.27+ in the 8.4 series or PHP 8.5.12+ in the 8.5 series. Found PHP %s.\n' "$1" "$php_version" >&2
-            exit 1
-            ;;
-    esac
+if [ -n "$wsc_version" ] && version_ge "$wsc_version" 6.3 && ! version_ge "$php_version" 8.4.28; then
+    printf 'WoltLab Suite %s requires PHP 8.4.28 or newer. Found PHP %s.\n' "$1" "$php_version" >&2
+    exit 1
 fi

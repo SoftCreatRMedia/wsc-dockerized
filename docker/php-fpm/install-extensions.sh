@@ -16,7 +16,12 @@ curl -sL https://github.com/mlocati/docker-php-extension-installer/releases/late
 chmod +x /usr/local/bin/install-php-extensions
 
 WSC_VERSION_NORMALIZED="$(printf '%s' "$WSC_VERSION" | grep -Eo '^[0-9]+(\.[0-9]+){1,2}' || true)"
-EXTENSIONS="exif intl gd gmp imagick pdo_mysql opcache"
+IMAGICK=imagick
+case "$PHP_VERSION" in
+    # The stable Imagick release does not support PHP 8.6 yet.
+    8.6.*) IMAGICK=Imagick/imagick@55ed2e9fda264395636a2e27e51f31673f5566ab ;;
+esac
+EXTENSIONS="exif intl gd gmp $IMAGICK mbstring pdo_mysql opcache"
 if [ -z "$WSC_VERSION_NORMALIZED" ] || dpkg --compare-versions "$WSC_VERSION_NORMALIZED" lt 6.3; then
     EXTENSIONS="$EXTENSIONS redis"
 fi
